@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Antar Jemput Anak</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F5F3EE; --card:#FFFFFF; --card2:#FAF9F6;
+  --text:#1A1814; --text2:#7A7567; --text3:#B5AFA5;
+  --accent:#E8622A; --accent-light:#FDF0EB; --accent-text:#C24D1A;
+  --success:#2A7A4E; --success-bg:#EBF6F1; --success-border:#A8D9BC;
+  --border:#E8E4DC; --border2:#D6D0C6;
+  --pagi:#FFF8E8; --pagi-b:#F0D98A; --pagi-t:#8B6B00;
+  --siang:#FFF0E6; --siang-b:#F5C4A0; --siang-t:#8B3A00;
+  --sore:#EAF0FF; --sore-b:#A8BFEE; --sore-t:#1A3A7A;
+  --r:14px; --rs:8px; --sh:0 2px 12px rgba(0,0,0,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto}
+
+/* header */
+.app-header{background:var(--card);border-bottom:1px solid var(--border);padding:18px 20px 14px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between}
+.app-title{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:2px;font-family:'DM Mono',monospace}
+.app-name{font-size:22px;font-weight:700;color:var(--text);line-height:1.1}
+.app-name span{color:var(--accent)}
+.settings-btn{width:38px;height:38px;border:1px solid var(--border2);border-radius:10px;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:all .15s;flex-shrink:0}
+.settings-btn:active{transform:scale(.92);background:var(--bg)}
+
+/* page nav */
+.page-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border)}
+.page-info{text-align:center}
+.page-label{font-size:13px;font-weight:600;color:var(--text)}
+.page-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:1px}
+.nav-btn{width:36px;height:36px;border:1px solid var(--border2);border-radius:10px;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text);transition:all .15s;font-size:18px;line-height:1}
+.nav-btn:active{transform:scale(.93);background:var(--bg)}
+.nav-btn:disabled{opacity:.22;cursor:default}
+
+/* stats */
+.stats-bar{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-bottom:1px solid var(--border)}
+.stat-item{text-align:center;padding:10px 4px 12px}
+.stat-item+.stat-item{border-left:1px solid var(--border)}
+.stat-val{font-size:22px;font-weight:700;color:var(--text);line-height:1;font-family:'DM Mono',monospace}
+.stat-val.accent{color:var(--accent)}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-top:3px;font-weight:500}
+
+/* range bar */
+.range-bar{background:var(--accent-light);border-bottom:1px solid #F5C4A0;padding:7px 16px;display:none;align-items:center;gap:6px}
+.range-bar-text{font-size:11px;color:var(--accent-text);font-family:'DM Mono',monospace;font-weight:500}
+
+/* no-range banner */
+.no-range{padding:48px 24px;text-align:center}
+.no-range-icon{font-size:36px;margin-bottom:12px}
+.no-range-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
+.no-range-sub{font-size:13px;color:var(--text3);line-height:1.5;margin-bottom:20px}
+.btn-set-range{background:var(--accent);color:white;border:none;border-radius:var(--rs);padding:12px 24px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .13s}
+.btn-set-range:active{transform:scale(.97)}
+
+/* content */
+.content{padding:14px 14px 40px;display:flex;flex-direction:column;gap:10px}
+.day-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;box-shadow:var(--sh);transition:border-color .2s;animation:fadeUp .22s ease both}
+.day-card.is-today{border-color:var(--accent);box-shadow:0 2px 16px rgba(232,98,42,.12)}
+.day-card.is-sunday{opacity:.45;pointer-events:none}
+
+.day-card:nth-child(1){animation-delay:0ms}
+.day-card:nth-child(2){animation-delay:35ms}
+.day-card:nth-child(3){animation-delay:70ms}
+.day-card:nth-child(4){animation-delay:105ms}
+.day-card:nth-child(5){animation-delay:140ms}
+.day-card:nth-child(6){animation-delay:175ms}
+.day-card:nth-child(7){animation-delay:210ms}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.day-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 9px;border-bottom:1px solid var(--border);background:var(--card2)}
+.day-left{display:flex;align-items:baseline;gap:8px}
+.day-name{font-size:15px;font-weight:700;color:var(--text)}
+.day-date{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+.today-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:white;padding:3px 9px;border-radius:20px}
+.sunday-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--border2);color:var(--text3);padding:3px 9px;border-radius:20px}
+.day-count{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;font-weight:500}
+.day-count.has-check{color:var(--success);font-weight:600}
+
+/* slots */
+.slots{padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.no-slots{padding:12px 14px;font-size:12px;color:var(--text3);font-style:italic}
+
+.slot-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rs);cursor:pointer;transition:all .13s;border:1.5px solid transparent;position:relative;user-select:none}
+.slot-row:active{transform:scale(.97)}
+.slot-row.pagi {background:var(--pagi); border-color:var(--pagi-b)}
+.slot-row.siang{background:var(--siang);border-color:var(--siang-b)}
+.slot-row.sore {background:var(--sore); border-color:var(--sore-b)}
+.slot-row.checked{background:var(--success-bg);border-color:var(--success-border)}
+
+.slot-check{width:22px;height:22px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .13s;background:white}
+.slot-row.pagi  .slot-check{border:2px solid var(--pagi-b)}
+.slot-row.siang .slot-check{border:2px solid var(--siang-b)}
+.slot-row.sore  .slot-check{border:2px solid var(--sore-b)}
+.slot-row.checked .slot-check{background:var(--success);border-color:var(--success)}
+.check-svg{display:none}
+.slot-row.checked .check-svg{display:block}
+
+.slot-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.slot-name{flex:1;font-size:13px;font-weight:600}
+.slot-row.pagi  .slot-name{color:var(--pagi-t)}
+.slot-row.siang .slot-name{color:var(--siang-t)}
+.slot-row.sore  .slot-name{color:var(--sore-t)}
+.slot-row.checked .slot-name{color:var(--success)}
+
+.slot-time{font-size:10px;font-family:'DM Mono',monospace;font-weight:500;opacity:.6}
+.slot-row.pagi  .slot-time{color:var(--pagi-t)}
+.slot-row.siang .slot-time{color:var(--siang-t)}
+.slot-row.sore  .slot-time{color:var(--sore-t)}
+.slot-row.checked .slot-time{color:var(--success)}
+
+@keyframes ripple{0%{transform:scale(0);opacity:.3}100%{transform:scale(4);opacity:0}}
+.ripple{position:absolute;border-radius:50%;width:50px;height:50px;background:rgba(42,122,78,.22);animation:ripple .45s linear;pointer-events:none}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(26,24,20,.52);align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:0 0 36px;animation:slideUp .23s ease}
+@keyframes slideUp{from{transform:translateY(50px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.modal-title{font-size:16px;font-weight:700;padding:16px 20px 0;color:var(--text)}
+.modal-subtitle{font-size:12px;color:var(--text3);padding:3px 20px 0}
+.modal-body{padding:20px 20px 0}
+.field-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text3);margin-bottom:6px;font-family:'DM Mono',monospace}
+.date-input{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radius:var(--rs);font-family:'DM Mono',monospace;font-size:14px;color:var(--text);background:var(--card);margin-bottom:14px;outline:none;transition:border-color .15s}
+.date-input:focus{border-color:var(--accent)}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:20px 20px 0}
+.btn-cancel{padding:12px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--card);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .13s}
+.btn-cancel:active{background:var(--bg)}
+.btn-save{padding:12px;border-radius:var(--rs);border:none;background:var(--accent);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;color:white;cursor:pointer;transition:all .13s}
+.btn-save:active{transform:scale(.97)}
+.reset-link{display:block;text-align:center;margin-top:14px;padding:0 20px;font-size:12px;color:var(--text3);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.error-msg{font-size:11px;color:#C24D1A;padding:0 0 6px;display:none;font-family:'DM Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="app-title">Jadwal Jemputan</div>
+    <div class="app-name">Antar <span>Jemput</span></div>
+  </div>
+  <button class="settings-btn" id="settingsBtn">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M9 2v1.5M9 14.5V16M2 9h1.5M14.5 9H16M3.93 3.93l1.06 1.06M13.01 13.01l1.06 1.06M3.93 14.07l1.06-1.06M13.01 4.99l1.06-1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<div class="page-nav" id="pageNav">
+  <button class="nav-btn" id="prevBtn">&#8249;</button>
+  <div class="page-info">
+    <div class="page-label" id="pageLabel">—</div>
+    <div class="page-sub"   id="pageSub">—</div>
+  </div>
+  <button class="nav-btn" id="nextBtn">&#8250;</button>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val accent" id="statToday">0</div>
+    <div class="stat-label">Hari ini</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="statPage">0</div>
+    <div class="stat-label" id="pageStatLabel">Halaman ini</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="statTotal">0</div>
+    <div class="stat-label" id="totalLabel">Total</div>
+  </div>
+</div>
+
+<div class="range-bar" id="rangeBar">
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="1.5" stroke="#C24D1A" stroke-width="1.2"/><path d="M4 1v2M8 1v2M1 5h10" stroke="#C24D1A" stroke-width="1.2" stroke-linecap="round"/></svg>
+  <span class="range-bar-text" id="rangeText">—</span>
+</div>
+
+<div id="mainContent"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Atur Rentang Tanggal</div>
+    <div class="modal-subtitle">Hari pertama dimulai dari tanggal mulai yang dipilih</div>
+    <div class="modal-body">
+      <div class="field-label">Tanggal Mulai</div>
+      <input type="date" class="date-input" id="inputStart">
+      <div class="field-label">Tanggal Akhir</div>
+      <input type="date" class="date-input" id="inputEnd">
+      <div class="error-msg" id="errorMsg">Tanggal akhir harus setelah tanggal mulai.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btnCancel">Batal</button>
+      <button class="btn-save"   id="btnSave">Simpan</button>
+    </div>
+    <span class="reset-link" id="btnReset">Reset (hapus rentang tanggal)</span>
+  </div>
+</div>
+
+<script>
+// === CONSTANTS ===
+const DAY_ID = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+// Slots based on JS getDay() (0=Sun,1=Mon,...,6=Sat)
+// Senin(1),Rabu(3),Jumat(5) → pagi+siang
+// Selasa(2),Kamis(4),Sabtu(6) → pagi+siang+sore
+// Minggu(0) → no school
+const SLOTS = {
+  0: [], // Minggu - libur
+  1: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'}],
+  2: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'},{key:'sore',label:'Sore',icon:'🌇',time:'14.30-15:00'}],
+  3: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'}],
+  4: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'},{key:'sore',label:'Sore',icon:'🌇',time:'14.30-15:00'}],
+  5: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'}],
+  6: [{key:'pagi', label:'Pagi', icon:'🌅', time:'06:30–07:30'},{key:'siang',label:'Siang',icon:'☀️',time:'10:30–11:30'},{key:'sore',label:'Sore',icon:'🌇',time:'14.30-15:00'}],
+};
+const DAYS_PER_PAGE = 7;
+
+// === STATE ===
+let pageOffset = 0; // 0 = first 7 days from startDate
+let data = {};
+let cfg  = { startDate: null, endDate: null };
+
+// === UTILS ===
+function localDateKey(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function parseLocal(str) {
+  if (!str) return null;
+  const [y,m,d] = str.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(d.getDate() + n);
+  return r;
+}
+
+function today0() {
+  const t = new Date(); t.setHours(0,0,0,0); return t;
+}
+
+function fmt(d)     { return d.toLocaleDateString('id-ID',{day:'numeric',month:'short'}); }
+function fmtFull(d) { return d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); }
+function slotKey(ds,s){ return ds+':'+s; }
+
+// === PERSISTENCE ===
+function load() {
+  try { data = JSON.parse(localStorage.getItem('ajk4_data')||'{}'); } catch(e){ data={}; }
+  try { const c=JSON.parse(localStorage.getItem('ajk4_cfg')||'null'); if(c) cfg=c; } catch(e){}
+}
+function save() {
+  try { localStorage.setItem('ajk4_data', JSON.stringify(data)); } catch(e){}
+  try { localStorage.setItem('ajk4_cfg',  JSON.stringify(cfg));  } catch(e){}
+}
+
+// === PAGE RANGE ===
+// Returns the start date of page at given offset (page 0 = startDate)
+function pageStart(offset) {
+  const base = cfg.startDate ? parseLocal(cfg.startDate) : today0();
+  return addDays(base, offset * DAYS_PER_PAGE);
+}
+
+function totalPages() {
+  if (!cfg.startDate || !cfg.endDate) return null; // unlimited
+  const start = parseLocal(cfg.startDate);
+  const end   = parseLocal(cfg.endDate);
+  const totalDays = Math.floor((end - start) / 86400000) + 1;
+  return Math.ceil(totalDays / DAYS_PER_PAGE);
+}
+
+function maxPageOffset() {
+  const tp = totalPages();
+  if (tp === null) return 999;
+  return tp - 1;
+}
+
+// === TOGGLE ===
+function toggle(ds, slot, el) {
+  const k = slotKey(ds, slot);
+  data[k] = !data[k];
+  save();
+  el.classList.toggle('checked', data[k]);
+  updateDayCount(el.closest('.day-card'));
+  updateStats();
+  if (data[k]) doRipple(el);
+}
+
+function doRipple(el) {
+  const r = document.createElement('span');
+  r.className = 'ripple';
+  r.style.cssText = 'left:50%;top:50%;margin-left:-25px;margin-top:-25px';
+  el.appendChild(r);
+  setTimeout(()=>r.remove(), 500);
+}
+
+function updateDayCount(card) {
+  const total   = card.querySelectorAll('.slot-row').length;
+  const checked = card.querySelectorAll('.slot-row.checked').length;
+  const el = card.querySelector('.day-count');
+  if (!el) return;
+  el.textContent = checked+'/'+total;
+  el.classList.toggle('has-check', checked > 0);
+}
+
+// === STATS ===
+function countFromStart() {
+  const start = parseLocal(cfg.startDate);
+  const end   = parseLocal(cfg.endDate);
+  let n = 0;
+  for (const [k,v] of Object.entries(data)) {
+    if (!v) continue;
+    const d = parseLocal(k.split(':')[0]);
+    if (!d) continue;
+    if (start && d < start) continue;
+    if (end   && d > end)   continue;
+    n++;
+  }
+  return n;
+}
+
+function countThisPage() {
+  const ps = pageStart(pageOffset);
+  let n = 0;
+  for (let i = 0; i < DAYS_PER_PAGE; i++) {
+    const d = addDays(ps, i);
+    const ds = localDateKey(d);
+    for (const s of (SLOTS[d.getDay()]||[])) {
+      if (data[slotKey(ds, s.key)]) n++;
+    }
+  }
+  return n;
+}
+
+function countToday() {
+  const t  = today0();
+  const ds = localDateKey(t);
+  let n = 0;
+  for (const s of (SLOTS[t.getDay()]||[])) {
+    if (data[slotKey(ds, s.key)]) n++;
+  }
+  return n;
+}
+
+function updateStats() {
+  document.getElementById('statToday').textContent = countToday();
+  document.getElementById('statPage').textContent  = countThisPage();
+  document.getElementById('statTotal').textContent = countFromStart();
+  document.getElementById('totalLabel').textContent = cfg.startDate ? 'Sejak Mulai' : 'Total';
+}
+
+// === RANGE BAR ===
+function updateRangeBar() {
+  const bar = document.getElementById('rangeBar');
+  const txt = document.getElementById('rangeText');
+  const start = parseLocal(cfg.startDate);
+  const end   = parseLocal(cfg.endDate);
+  if (start || end) {
+    bar.style.display = 'flex';
+    txt.textContent = (start ? fmtFull(start) : '—') + '  →  ' + (end ? fmtFull(end) : 'sekarang');
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+// === RENDER ===
+function render() {
+  const mainContent = document.getElementById('mainContent');
+  const pageNav     = document.getElementById('pageNav');
+
+  if (!cfg.startDate) {
+    // No range set — show prompt
+    pageNav.style.display = 'none';
+    mainContent.innerHTML = `
+      <div class="no-range">
+        <div class="no-range-icon">📅</div>
+        <div class="no-range-title">Belum ada rentang tanggal</div>
+        <div class="no-range-sub">Atur tanggal mulai dan tanggal akhir<br>untuk mulai mencatat jemputan.</div>
+        <button class="btn-set-range" id="btnSetRange">Atur Tanggal Sekarang</button>
+      </div>`;
+    document.getElementById('btnSetRange').addEventListener('click', openModal);
+    updateStats();
+    updateRangeBar();
+    return;
+  }
+
+  pageNav.style.display = 'flex';
+
+  const startD = parseLocal(cfg.startDate);
+  const endD   = parseLocal(cfg.endDate);
+  const ps     = pageStart(pageOffset);
+  const pe     = addDays(ps, DAYS_PER_PAGE - 1);
+  const tp     = totalPages();
+  const t      = today0();
+
+  // Header label
+  document.getElementById('pageLabel').textContent = fmt(ps) + ' – ' + fmt(pe);
+
+  // Sub label
+  let sub = '';
+  if (tp) sub = `Halaman ${pageOffset+1} / ${tp}`;
+  else    sub = `Halaman ${pageOffset+1}`;
+  document.getElementById('pageSub').textContent = sub;
+
+  document.getElementById('prevBtn').disabled = pageOffset <= 0;
+  document.getElementById('nextBtn').disabled = pageOffset >= maxPageOffset();
+
+  // Build day cards
+  const list = document.createElement('div');
+  list.className = 'content';
+
+  for (let i = 0; i < DAYS_PER_PAGE; i++) {
+    const d   = addDays(ps, i);
+    const dow = d.getDay();
+    const ds  = localDateKey(d);
+
+    // Skip days beyond endDate
+    if (endD && d > endD) break;
+
+    const isToday  = d.getTime() === t.getTime();
+    const isSunday = dow === 0;
+    const slots    = isSunday ? [] : (SLOTS[dow] || []);
+    const checkedCnt = slots.filter(s => data[slotKey(ds, s.key)]).length;
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (isToday ? ' is-today' : '') + (isSunday ? ' is-sunday' : '');
+
+    const head = document.createElement('div');
+    head.className = 'day-head';
+    head.innerHTML = `
+      <div class="day-left">
+        <span class="day-name">${DAY_ID[dow]}</span>
+        <span class="day-date">${fmt(d)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${isToday  ? '<span class="today-pill">Hari ini</span>' : ''}
+        ${isSunday ? '<span class="sunday-pill">Libur</span>'   : ''}
+        ${!isSunday ? `<span class="day-count${checkedCnt>0?' has-check':''}">${checkedCnt}/${slots.length}</span>` : ''}
+      </div>`;
+    card.appendChild(head);
+
+    if (isSunday) {
+      const ns = document.createElement('div');
+      ns.className = 'no-slots';
+      ns.textContent = 'Tidak ada jadwal jemputan hari ini.';
+      card.appendChild(ns);
+    } else {
+      const slotsDiv = document.createElement('div');
+      slotsDiv.className = 'slots';
+      for (const s of slots) {
+        const checked = !!data[slotKey(ds, s.key)];
+        const row = document.createElement('div');
+        row.className = `slot-row ${s.key}${checked ? ' checked' : ''}`;
+        row.innerHTML = `
+          <div class="slot-check">
+            <svg class="check-svg" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="slot-icon">${s.icon}</span>
+          <span class="slot-name">${s.label}</span>
+          <span class="slot-time">${s.time}</span>`;
+        row.addEventListener('click', () => toggle(ds, s.key, row));
+        slotsDiv.appendChild(row);
+      }
+      card.appendChild(slotsDiv);
+    }
+
+    list.appendChild(card);
+  }
+
+  mainContent.innerHTML = '';
+  mainContent.appendChild(list);
+
+  updateStats();
+  updateRangeBar();
+}
+
+function changePage(dir) {
+  const next = pageOffset + dir;
+  if (next < 0 || next > maxPageOffset()) return;
+  pageOffset = next;
+  render();
+}
+
+// === MODAL ===
+function openModal() {
+  document.getElementById('inputStart').value = cfg.startDate || '';
+  document.getElementById('inputEnd').value   = cfg.endDate   || '';
+  document.getElementById('errorMsg').style.display = 'none';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function saveSettings() {
+  const s   = document.getElementById('inputStart').value;
+  const e   = document.getElementById('inputEnd').value;
+  const err = document.getElementById('errorMsg');
+  if (s && e && s >= e) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  cfg.startDate = s || null;
+  cfg.endDate   = e || null;
+  pageOffset = 0; // reset to first page
+  save();
+  closeModal();
+  render();
+}
+
+function resetSettings() {
+  cfg.startDate = null;
+  cfg.endDate   = null;
+  pageOffset    = 0;
+  save();
+  closeModal();
+  render();
+}
+
+// === EVENTS ===
+document.getElementById('prevBtn').addEventListener('click', () => changePage(-1));
+document.getElementById('nextBtn').addEventListener('click', () => changePage(1));
+document.getElementById('settingsBtn').addEventListener('click', openModal);
+document.getElementById('btnCancel').addEventListener('click', closeModal);
+document.getElementById('btnSave').addEventListener('click', saveSettings);
+document.getElementById('btnReset').addEventListener('click', resetSettings);
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+load();
+render();
+</script>
+</body>
+</html>
